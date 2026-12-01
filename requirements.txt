@@ -1,0 +1,25 @@
+# Requires Python >= 3.11 (see pyproject.toml's requires-python).
+# Pinned to a version set tested together (conda env `gcd`, Python 3.11).
+# Keep these in sync: transformers 5.x removed DynamicCache.to_legacy_cache(),
+# so upgrading one package alone can break gf_gcd/word_beam.py.
+
+# Core dependencies (pyproject.toml lists the looser ranges)
+torch==2.15.0
+transformers==5.23.0
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface_hub==2.4.0
+numpy==2.4.6
+
+# Development / testing
+pytest==9.2.0
+
+# device_map placement (cuda or mps); see docs/device_setup.md
+accelerate==1.16.0
+
+# CUDA-only 4-bit quantized loading; not available on mps or CPU-only.
+# Uncomment if running on CUDA with QUANTIZATION_CONFIG set.
+# bitsandbytes>=0.43
+
+# Grammatical Framework
+pgf==1.1
