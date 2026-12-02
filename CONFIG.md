@@ -93,14 +93,18 @@ cached `.pgf` first, or the old grammar stays in use.
 
 ### 2.3 Model and device (stage 2)
 
-| Constant | Default (`main` branch) | What it does |
+| Constant | Default (`mps` branch) | What it does |
 |---|---|---|
-| `MODEL_NAME` | `"Qwen/Qwen2.5-7B"` | HuggingFace model ID or local path. Any causal LM works, because the grammar does not depend on the tokenizer. |
-| `DEVICE_MAP` | `"cuda"` | Passed to `from_pretrained(device_map=...)`. `"cuda"`, `"mps"`, `"auto"`, or `None` for CPU. Any value except `None` needs `accelerate`. |
-| `HALF_PRECISION` | `True` | Loads weights as `float16` instead of `float32`. Use `False` on CPU. |
-| `QUANTIZATION_CONFIG` | 4-bit NF4 `BitsAndBytesConfig` | 4-bit quantization, so a 7–8B model fits in ~12 GB VRAM. Needs `bitsandbytes`, CUDA only. |
+| `MODEL_NAME` | `"Qwen/Qwen2.5-3B-Instruct"` | HuggingFace model ID or local path. Any causal LM works, because the grammar does not depend on the tokenizer. A 3B model fits unquantized in 16 GB unified memory. |
+| `DEVICE_MAP` | `"mps"` | Passed to `from_pretrained(device_map=...)`. `"cuda"`, `"mps"`, `"auto"`, or `None` for CPU. Any value except `None` needs `accelerate`. |
+| `HALF_PRECISION` | `True` | Loads weights as `float16` instead of `float32`. Works on mps; use `False` on CPU. |
+| `QUANTIZATION_CONFIG` | `None` | No quantization: `bitsandbytes` does not support mps. Not passed to `ConstrainedGenerator` on this branch. |
 
-See [docs/device_setup.md](docs/device_setup.md) for CPU and Apple Silicon
+When `DEVICE_MAP == "mps"`, the script also sets
+`HF_DEACTIVATE_ASYNC_LOAD=1`. This makes `transformers` load weights in one
+thread and avoids a segfault in the MPS backend during `from_pretrained`.
+
+See [docs/device_setup.md](docs/device_setup.md) for CUDA (4-bit) and CPU
 settings.
 
 ### 2.4 Grammar / LLM fusion
